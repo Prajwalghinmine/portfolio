@@ -1,0 +1,41 @@
+---
+import '../styles/fonts.css';
+import tektur from '@fontsource-variable/tektur/files/tektur-latin-wght-normal.woff2?url';
+import body from '@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2?url';
+import { person } from '../data/site.js';
+const { title, description = `${person.headline} ${person.role}`, theme = '#070c26', bodyClass = '' } = Astro.props;
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const og = new URL('/og.png', Astro.site).href;
+const ld = JSON.stringify({
+  '@context': 'https://schema.org', '@type': 'Person', name: person.fullName, email: `mailto:${person.email}`,
+  url: Astro.site.href, sameAs: [person.github, person.linkedin],
+  affiliation: { '@type': 'CollegeOrUniversity', name: 'Indian Institute of Technology (ISM) Dhanbad' },
+});
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={person.name} />
+    <meta name="theme-color" content={theme} />
+    <link rel="canonical" href={url} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href={tektur} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={body} as="font" type="font/woff2" crossorigin />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={og} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${person.name}, ${person.headline}`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json" is:inline set:html={ld} />
+    <script is:inline>document.documentElement.classList.add('js')</script>
+  </head>
+  <body class={bodyClass}><slot /></body>
+</html>

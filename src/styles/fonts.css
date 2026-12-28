@@ -1,0 +1,5 @@
+@font-face { font-family: 'Tektur'; font-weight: 400 900; font-display: swap; src: url('@fontsource-variable/tektur/files/tektur-latin-wght-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Saira'; font-weight: 100 900; font-display: swap; src: url('@fontsource-variable/saira/files/saira-latin-wght-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Atkinson'; font-weight: 200 800; font-display: swap; src: url('@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2') format('woff2'); }
+/* Metric-matched stand-in, so text does not jump when Atkinson arrives. */
+@font-face { font-family: 'Body Fallback'; src: local('Arial'); size-adjust: 98%; }

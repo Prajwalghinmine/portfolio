@@ -1,0 +1,15 @@
+---
+const margins = [['High-selling products', 31.17], ['Low-selling products', 41.55]];
+---
+<figure class="shot lead drawn vendor">
+  <div class="vendor-in">
+    <p class="chart-title">Ten vendors take two thirds of all purchases</p>
+    <div class="share" role="img" aria-label="The top 10 vendors account for 65.69 percent of purchases; all others 34.31 percent">
+      <span style="width:65.69%"><b>65.69%</b> top 10</span><span>all others</span>
+    </div>
+    <p class="chart-title">Slow-selling products earn wider margins</p>
+    <dl>{margins.map(([k, v], i) => <div><dt>{k}</dt><dd><i class={i ? 'hi' : ''} style={`width:${v * 1.7}%`}></i>{v}%</dd></div>)}</dl>
+    <p class="chart-title stuck"><b>$2.71M</b> is tied up in unsold stock</p>
+  </div>
+  <figcaption>Findings from the project report. Margins are group averages.</figcaption>
+</figure>

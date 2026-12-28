@@ -1,0 +1,68 @@
+---
+import SensorField from './SensorField.astro';
+import VendorChart from './VendorChart.astro';
+const { m, n } = Astro.props;
+const set = (s) => s.w.map((w) => `/images/${s.src}-${w}.webp ${w}w`).join(', ');
+const file = (s, i) => `/images/${s.src}-${s.w.at(i)}.webp`;
+---
+<article class="mission" id={`mission-${m.id}`} data-mission={m.id} aria-labelledby={`title-${m.id}`}>
+  <div class="mission-visual">
+    {m.shots && (
+      <div class="gallery">
+        {m.shots.map((s, i) => (
+          <figure class:list={['shot', { on: i === 0 }]}>
+            {s.video ? (
+              <div class="player">
+                <video controls muted playsinline preload="none" poster={file(s, -1)} width={s.size[0]} height={s.size[1]} aria-label={s.alt}><source src={s.video} type="video/mp4" /></video>
+                <button type="button" class="playbig" hidden data-sound>Play demo</button>
+              </div>
+            ) : (
+              <a href={file(s, -1)} data-zoom data-alt={s.alt} aria-label={`Enlarge screenshot: ${s.caption}`}>
+                <img src={file(s, -1)} srcset={set(s)} sizes="(min-width: 960px) 48vw, 92vw" width={s.size[0]} height={s.size[1]} alt={s.alt} loading="lazy" decoding="async" />
+              </a>
+            )}
+            <figcaption>{s.caption}</figcaption>
+          </figure>
+        ))}
+        <div class="thumbs">
+          {m.shots.map((s, i) => (
+            <button type="button" class:list={['thumb', { play: s.video }]} data-shot={i} aria-pressed={i === 0 ? 'true' : 'false'} aria-label={s.video ? 'Show the demo video' : `Show screenshot: ${s.caption}`}>
+              <img src={file(s, 0)} width="640" height="400" alt="" loading="lazy" decoding="async" />
+            </button>
+          ))}
+        </div>
+      </div>
+    )}
+    {m.visual === 'network' && <SensorField />}
+    {m.visual === 'vendor' && <VendorChart />}
+  </div>
+
+  <div class="mission-text">
+    <p class="mission-status"><span class:list={['status', { wip: m.status === 'In progress' }]}>{m.status}</span> Mission {n}: {m.name}</p>
+    <h3 id={`title-${m.id}`}>{m.title}</h3>
+    <p class="fact"><b>{m.fact[0]}</b> <span>{m.fact[1]}</span></p>
+    <p>{m.problem}</p>
+    <h4>My role</h4>
+    <p>{m.role}</p>
+    <details>
+      <summary data-sound>How I built it</summary>
+      <ul>{m.approach.map((a) => <li>{a}</li>)}</ul>
+      {m.metrics && <dl class="metrics">{m.metrics.map(([v, k]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
+    </details>
+    {m.note && <p class="note">{m.note}</p>}
+    {(m.repo || m.demo) && (
+      <p class="mission-links">
+        {m.repo && <a class="btn ghost" href={m.repo} data-sound>View code on GitHub</a>}
+        {m.demo && <a class="btn" href={m.demo} data-sound>Open live demo</a>}
+      </p>
+    )}
+  </div>
+
+  <div class="mission-build">
+    <h4>How it fits together</h4>
+    <ol class="flow">
+      {m.flow.map((col) => <li>{col.map((x) => <span>{x}</span>)}</li>)}
+    </ol>
+    <p class="stack"><b>Stack</b> {m.stack.join(' · ')}</p>
+  </div>
+</article>

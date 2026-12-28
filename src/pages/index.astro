@@ -1,0 +1,133 @@
+---
+import Base from '../layouts/Base.astro';
+import Mission from '../components/Mission.astro';
+import '../styles/global.css';
+import { person, missions, skillGroups, otherProof, timeline } from '../data/site.js';
+const skills = skillGroups.flatMap((g) => g.skills);
+const heroSkills = skills.filter((s) => s.hero);
+const proof = [...missions, ...otherProof];
+const nameOf = (id) => proof.find((p) => p.id === id).name;
+const paletteData = JSON.stringify({ missions: missions.map((m) => [m.id, m.name, m.short]), skills: skills.map((s) => [s.id, s.name]), person }).replace(/</g, '\\u003c');
+const [user, host] = person.email.split('@');
+---
+<Base title={`${person.name} | AI & machine learning portfolio`}>
+  <a class="skip" href="#missions">Skip to projects</a>
+
+  <header class="bar">
+    <a class="mark" href="#top" aria-label={`${person.name}, back to top`}>
+      <svg viewBox="0 0 64 64" aria-hidden="true"><g stroke="currentColor" stroke-width="5" fill="none"><path d="M21 50V15h14l10 9v4l-10 9H21" /></g><circle cx="21" cy="50" r="6" class="dot" /><circle cx="45" cy="26" r="5" fill="currentColor" /></svg>
+    </a>
+    <nav aria-label="Main">
+      <a href="#missions">Missions</a><a href="#skills">Skills</a><a href="#timeline">Timeline</a><a href="#contact">Contact</a>
+    </nav>
+    <div class="tools">
+      <button type="button" class="tool" id="sound" aria-pressed="false">Sound off</button>
+      <button type="button" class="tool" id="open-palette" aria-haspopup="dialog">Jump to <kbd>Ctrl K</kbd></button>
+      <a class="tool recruiter" href="/recruiter/">Recruiter view</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero" aria-labelledby="name">
+      <canvas id="net" aria-hidden="true"></canvas>
+      <div class="hero-text">
+        <img class="face" src="/images/portrait-320.webp" width="320" height="320" alt="Portrait of Prajwal Ghinmine" loading="lazy" />
+        <h1 id="name"><span>Prajwal</span> <span>Ghinmine</span></h1>
+        <p class="headline">{person.headline}</p>
+        <p class="role">{person.role}</p>
+        <p class="cta">
+          <a class="btn" href={person.resume} download data-sound>Download resume</a>
+          <a class="btn ghost" href="#missions" data-sound>See the missions</a>
+        </p>
+      </div>
+      <div class="stage">
+        <p class="sr">Interactive map of projects and the skills they use</p>
+        <ul id="nodes">
+          <li class="core" style="--x:50;--y:45"><a class="node me" href="#timeline" data-id="me" data-links={missions.map((m) => m.id).join(' ')} data-label="Prajwal"><img src="/images/portrait-320.webp" width="320" height="320" alt="About Prajwal" /></a></li>
+          {missions.map((m) => <li style={`--x:${m.node[0]};--y:${m.node[1]}`}><a class="node project" href={`#mission-${m.id}`} data-id={m.id} data-sound>{m.name}</a></li>)}
+          {heroSkills.map((s) => <li class:list={{ quiet: !s.small, phone: s.id === 'python' }} style={`--x:${s.hero[0]};--y:${s.hero[1]}`}><a class="node skill" href={`#skill-${s.id}`} data-id={s.id} data-links={s.proof.join(' ')}>{s.name}</a></li>)}
+        </ul>
+        <p class="hint"><span id="hint">Each line joins a project to a skill it really uses. Pick any point.</span> <button type="button" class="tool" id="motion" aria-pressed="false">Pause motion</button></p>
+      </div>
+    </section>
+
+    <section id="missions" class="wrap later" aria-labelledby="h-missions">
+      <h2 id="h-missions">Select a mission</h2>
+      <p class="lede">Five projects. Each says what it does, what I did, and whether it is finished.</p>
+      <nav class="levels" aria-label="Projects">
+        {missions.map((m, i) => (
+          <a class="level" href={`#mission-${m.id}`} id={`tab-${m.id}`} data-tab={m.id} data-sound>
+            <span class="num" aria-hidden="true">{i + 1}</span><strong>{m.name}</strong><small>{m.short}</small>
+          </a>
+        ))}
+      </nav>
+      <div class="screen">{missions.map((m, i) => <Mission m={m} n={i + 1} />)}</div>
+    </section>
+
+    <section id="skills" class="wrap later" aria-labelledby="h-skills">
+      <h2 id="h-skills">Skill tree</h2>
+      <p class="lede">Choose a skill to see where I used it, or choose a project to see what it took.</p>
+      <div class="tree">
+        <svg id="wires" aria-hidden="true"></svg>
+        <div class="branches">
+          {skillGroups.map((g) => (
+            <div class="branch"><h3>{g.name}</h3>
+              <ul>{g.skills.map((s) => <li><button type="button" class="chip" id={`skill-${s.id}`} data-skill={s.id} data-proof={s.proof.join(' ')} aria-pressed="false">{s.name}<span class="sr">, used in {s.proof.map(nameOf).join(', ')}</span></button></li>)}</ul>
+            </div>
+          ))}
+        </div>
+        <div class="proofs">
+          <p id="tree-status" role="status"></p>
+          <ul>{proof.map((p) => <li><button type="button" class="proof" data-proof-id={p.id} aria-pressed="false"><strong>{p.name}</strong><small>{p.short}</small></button></li>)}</ul>
+          <a id="tree-open" class="textlink" href="#missions" hidden>Open this mission</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="timeline" class="wrap later" aria-labelledby="h-time">
+      <h2 id="h-time">Timeline</h2>
+      <div class="line">
+        <p class="about">{person.summary}</p>
+        <ol role="list">
+        {timeline.map((t) => (
+          <li class={t.kind}><div class="card"><p class="when">{t.when}</p><h3>{t.title}</h3><p class="place">{t.place}</p><p>{t.detail}</p></div></li>
+        ))}
+        </ol>
+      </div>
+    </section>
+
+    <section id="contact" aria-labelledby="h-contact">
+      <svg class="converge" viewBox="0 0 1200 300" aria-hidden="true">
+        <defs><linearGradient id="beam" x1="0" y1="0" x2="0" y2="300" gradientUnits="userSpaceOnUse"><stop stop-color="#ff4fb3" /><stop offset="1" stop-color="#23e5ff" /></linearGradient></defs>
+        {[[90, 70], [340, 40], [600, 76], [860, 36], [1110, 66]].map(([x, y]) => <><path d={`M${x} ${y}C${x} 210 600 150 600 296`} fill="none" stroke="url(#beam)" stroke-width="2" /><circle cx={x} cy={y} r="20" fill="#ff4fb3" opacity=".2" /><circle cx={x} cy={y} r="8" fill="#ff4fb3" /></>)}
+        <circle cx="600" cy="292" r="7" fill="#23e5ff" />
+      </svg>
+      <div class="wrap">
+      <h2 id="h-contact">Have a role in mind? Write to me.</h2>
+      <a class="mail" href={`mailto:${person.email}`} data-sound>{user}<wbr />@{host}</a>
+      <p class="cta">
+        <button type="button" class="btn ghost" id="copy">Copy email</button>
+        <a class="btn ghost" href={person.linkedin}>LinkedIn</a>
+        <a class="btn ghost" href={person.github}>GitHub</a>
+        <a class="btn" href={person.resume} download>Download resume</a>
+      </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap foot"><p>© {new Date().getFullYear()} {person.name}</p><p>There is a gliding lizard here. Type its name, or tap the logo five times.</p></footer>
+
+  <nav class="dock" aria-label="Sections">
+    <a href="#missions">Missions</a><a href="#skills">Skills</a><a href="#timeline">Timeline</a><a href="#contact">Contact</a>
+  </nav>
+
+  <dialog id="palette" aria-label="Jump to anything">
+    <input type="text" id="q" role="combobox" aria-expanded="true" aria-controls="results" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Type a project, skill or action" aria-label="Search projects, skills and actions" />
+    <ul id="results" role="listbox" aria-label="Results"></ul>
+    <p class="keys"><kbd>↑</kbd> <kbd>↓</kbd> to move, <kbd>Enter</kbd> to go, <kbd>Esc</kbd> to close</p>
+  </dialog>
+  <dialog id="zoom" aria-label="Screenshot"><button type="button" class="tool" data-close>Close</button><img alt="" /></dialog>
+  <p id="toast" role="status"></p>
+  <script type="application/json" id="data" is:inline set:html={paletteData}></script>
+  <script>import '../scripts/app.js';</script>
+</Base>

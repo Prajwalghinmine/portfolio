@@ -1,0 +1,39 @@
+---
+import Base from '../layouts/Base.astro';
+import { person, missions, skillGroups, timeline } from '../data/site.js';
+---
+<Base title={`${person.name} | One-page summary`} description={person.summary} theme="#ffffff">
+  <main>
+    <header>
+      <div><h1>{person.name}</h1><p>{person.role}</p>
+        <p class="links"><a href={`mailto:${person.email}`}>{person.email}</a> <a href={person.linkedin}>LinkedIn</a> <a href={person.github}>GitHub</a></p></div>
+      <p class="actions"><a class="main" href={person.resume} download>Download resume</a><a href="/">Full site</a></p>
+    </header>
+    <p class="sum">{person.summary}</p>
+    <h2>Projects</h2>
+    {missions.map((m) => <section><h3>{m.repo ? <a href={m.repo}>{m.name}</a> : m.name} <span>{m.status}</span></h3><p>{m.title}. {m.metrics && `${m.fact[0]} accuracy and ${m.metrics[0][0]} ROC-AUC on held-out patients. `}<em>{m.stack.join(', ')}.</em></p></section>)}
+    <h2>Experience and education</h2>
+    {timeline.map((t) => <section class="row"><p>{t.when}</p><div><h3>{t.title}, {t.place}</h3><p>{t.detail}</p></div></section>)}
+    <h2>Skills</h2>
+    <dl>{skillGroups.map((g) => <div><dt>{g.name}</dt><dd>{g.skills.map((s) => s.name).join(', ')}</dd></div>)}</dl>
+  </main>
+</Base>
+<style is:global>
+  * { box-sizing: border-box; margin: 0; }
+  body { background: #fff; color: #161a2b; font: 1rem/1.5 'Atkinson', 'Body Fallback', sans-serif; }
+  main { max-width: 52rem; margin: auto; padding: 2rem 1.25rem 3rem; }
+  header { display: flex; flex-wrap: wrap; gap: 1rem 2rem; justify-content: space-between; align-items: start; }
+  header > div { flex: 1 1 24rem; }
+  h1 { font: 700 2rem/1.1 'Tektur', sans-serif; margin-bottom: .4rem; }
+  h2 { font: 700 1.15rem/1.2 'Saira', sans-serif; margin: 1.5rem 0 .6rem; padding-bottom: .3rem; border-bottom: 2px solid #161a2b; }
+  h3 { font-size: 1rem; } h3 span { font-weight: 400; color: #555c78; margin-left: .4rem; }
+  a { color: #0b4fae; text-underline-offset: .15em; } a:focus-visible { outline: 3px solid #0b4fae; outline-offset: 3px; }
+  .links, .actions { display: flex; flex-wrap: wrap; gap: .4rem 1.1rem; margin-top: .4rem; align-items: center; }
+  .links a, .actions a { padding: .3rem 0; }
+  .actions .main { background: #0b4fae; color: #fff; padding: .6rem 1rem; text-decoration: none; }
+  .sum { margin-top: 1rem; } section { margin-bottom: .6rem; } em { font-style: normal; color: #555c78; }
+  .row { display: grid; grid-template-columns: 11rem 1fr; gap: 1rem; } .row > p { color: #555c78; }
+  dl div { display: grid; grid-template-columns: 11rem 1fr; gap: 1rem; margin-bottom: .25rem; } dt { font-weight: 700; } dd { margin: 0; }
+  @media (max-width: 36rem) { .row, dl div { grid-template-columns: 1fr; gap: 0; } dl div { margin-bottom: .6rem; } }
+  @media print { @page { margin: 9mm 12mm; } main { padding: 0; max-width: none; } body { font-size: 9pt; line-height: 1.28; } h1 { font-size: 18pt; } h3 { font-size: 9.5pt; } .sum { margin-top: .4rem; } .actions { display: none; } a { color: inherit; } h2 { margin: .55rem 0 .25rem; } section { margin-bottom: .2rem; break-inside: avoid; } }
+</style>

@@ -1,0 +1,25 @@
+---
+// Drawn illustration only: fixed seed, no thesis data.
+let s = 11; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+const heads = [[130, 120], [300, 90], [470, 130], [180, 330], [410, 340]];
+const nodes = [];
+for (let tries = 0; nodes.length < 60 && tries < 900; tries++) {
+  const p = [35 + r() * 540, 40 + r() * 400];
+  if ([...heads, ...nodes, [375, 372], [410, 372], [445, 372]].every((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) > 34)) nodes.push(p);
+}
+const near = (p) => heads.reduce((a, b) => (Math.hypot(a[0] - p[0], a[1] - p[1]) < Math.hypot(b[0] - p[0], b[1] - p[1]) ? a : b));
+const base = [640, 60];
+---
+<figure class="shot lead drawn">
+  <svg viewBox="0 0 700 480" role="img" aria-label="Illustration: small sensors grouped around five cluster heads, which send data on to a base station">
+    <g stroke="#3a4b96" stroke-width="1">{nodes.map((p, i) => { const h = near(p); return <line x1={p[0]} y1={p[1]} x2={h[0]} y2={h[1]} opacity={i % 3 ? 0.35 : 1} />; })}</g>
+    <g class="hop" fill="none" stroke="#23e5ff" stroke-width="2">
+      <path d="M180 330 300 90 470 130 640 60" /><path d="M130 120 300 90" /><path d="M410 340 470 130" />
+    </g>
+    {nodes.map((p, i) => <circle cx={p[0]} cy={p[1]} r="4" fill={i % 3 ? '#3a4b96' : '#aab8e6'} />)}
+    {heads.map((h) => <><circle cx={h[0]} cy={h[1]} r="17" fill="#23e5ff" opacity=".16" /><circle cx={h[0]} cy={h[1]} r="8" fill="#23e5ff" /></>)}
+    <path d={`M${base[0]} ${base[1] - 20}l18 34h-36z`} fill="#ff4fb3" />
+    <g fill="#c3cdf0" font-size="15"><text x="640" y="98" text-anchor="middle">Base station</text><text x="410" y="378" text-anchor="middle">Cluster head</text></g>
+  </svg>
+  <figcaption>Illustration of the idea, not measured data. Bright dots send, dim dots stay quiet.</figcaption>
+</figure>

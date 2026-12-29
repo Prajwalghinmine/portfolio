@@ -5,7 +5,7 @@ Static site built with Astro. No database, no tracking, no cookies.
 | Task | Where |
 |---|---|
 | Change any text, link, project, skill or date | `src/data/site.js` |
-| Replace the resume | `public/Prajwal-Ghinmine-Resume.pdf` (keep your phone number out of it) |
+| Replace the resume | `public/Prajwal-Ghinmine-Resume.pdf` |
 | Replace the demo clips | `public/video/` (MP4, 1280x800, no sound) |
 | Replace images | `public/images/` (WebP; same file names and widths) |
 | Colours and fonts | top of `src/styles/global.css` |
